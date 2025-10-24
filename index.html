@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Token Generator - Jeu de Rôle</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  </head>
+  <body>
+    <div id="app">
+      <div class="container">
+        <header>
+          <h1><i class="fas fa-dice-d20"></i> Générateur de Tokens JDR</h1>
+          <p class="subtitle">Transformez vos images en tokens circulaires pour vos jeux de rôle</p>
+        </header>
+
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-zone-icon">🖼️</div>
+          <div class="drop-zone-text">Glissez vos images ici</div>
+          <div class="drop-zone-hint">ou cliquez pour parcourir vos fichiers</div>
+          <input type="file" id="fileInput" multiple accept="image/*">
+        </div>
+
+        <div class="stats" id="stats" style="display: none;">
+          <span id="photoCount">0</span> image(s) dans la galerie
+        </div>
+
+        <div class="gallery" id="gallery"></div>
+        <div class="empty-state" id="emptyState">Aucune image pour le moment. Commencez par en ajouter !</div>
+      </div>
+
+      <!-- Modal de création de token -->
+      <div class="modal" id="tokenModal">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2>✨ Créer un Token</h2>
+            <button class="close-btn" id="closeModal">&times;</button>
+          </div>
+
+          <div class="modal-body">
+            <div class="preview-section">
+              <div class="preview-container">
+                <h3>Aperçu</h3>
+                <canvas id="previewCanvas" width="200" height="200"></canvas>
+                <div class="preview-controls">
+                  <p class="preview-hint"><i class="fas fa-info-circle"></i> Glissez l'image ou l'icône pour les déplacer, utilisez la molette pour zoomer</p>
+                  <button class="btn-reset" id="resetBtn"><i class="fas fa-undo"></i> Réinitialiser</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="controls-section">
+              <h3>Personnalisation</h3>
+
+              <!-- Bordure -->
+              <div class="control-group">
+                <label>Couleur de bordure</label>
+                <div class="color-presets">
+                  <button class="color-btn active" data-color="#8B0000" style="background: #8B0000" title="Rouge sang"></button>
+                  <button class="color-btn" data-color="#FFD700" style="background: #FFD700" title="Or"></button>
+                  <button class="color-btn" data-color="#C0C0C0" style="background: #C0C0C0" title="Argent"></button>
+                  <button class="color-btn" data-color="#2E8B57" style="background: #2E8B57" title="Vert émeraude"></button>
+                  <button class="color-btn" data-color="#4169E1" style="background: #4169E1" title="Bleu saphir"></button>
+                  <button class="color-btn" data-color="#8B008B" style="background: #8B008B" title="Violet mystique"></button>
+                  <button class="color-btn" data-color="#CD5C5C" style="background: #CD5C5C" title="Rouge dragon"></button>
+                  <button class="color-btn" data-color="#000000" style="background: #000000" title="Noir ténèbres"></button>
+                  <button class="color-btn" data-color="#D2691E" style="background: #D2691E" title="Bronze"></button>
+                  <button class="color-btn" data-color="#483D8B" style="background: #483D8B" title="Bleu nuit"></button>
+                </div>
+                <input type="color" id="borderColor" value="#8B0000">
+              </div>
+
+              <!-- Épaisseur -->
+              <div class="control-group">
+                <label>Épaisseur de bordure</label>
+                <div class="thickness-btns">
+                  <button class="thickness-btn active" data-thickness="5">Fine</button>
+                  <button class="thickness-btn" data-thickness="10">Moyenne</button>
+                  <button class="thickness-btn" data-thickness="15">Épaisse</button>
+                </div>
+              </div>
+
+              <!-- Effets -->
+              <div class="control-group">
+                <label>Effets</label>
+                <div class="effect-toggles">
+                  <label class="toggle-label">
+                    <input type="checkbox" id="shadowEffect" checked>
+                    <span>Ombre portée</span>
+                  </label>
+                  <label class="toggle-label">
+                    <input type="checkbox" id="glowEffect">
+                    <span>Effet lumineux</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Icônes -->
+              <div class="control-group">
+                <label>Icône décorative (optionnel)</label>
+                <div class="icon-grid">
+                  <button class="icon-btn" data-icon=""><i class="fas fa-times"></i> Aucune</button>
+                  <button class="icon-btn" data-icon="fas fa-heart"><i class="fas fa-heart"></i></button>
+                  <button class="icon-btn" data-icon="fas fa-star"><i class="fas fa-star"></i></button>
+                  <button class="icon-btn" data-icon="fas fa-circle"><i class="fas fa-circle"></i></button>
+                  <button class="icon-btn" data-icon="fas fa-square"><i class="fas fa-square"></i></button>
+                  <button class="icon-btn" data-icon="fas fa-flag"><i class="fas fa-flag"></i></button>
+                  <button class="icon-btn" data-icon="TEXT:A">A</button>
+                  <button class="icon-btn" data-icon="TEXT:B">B</button>
+                  <button class="icon-btn" data-icon="TEXT:1">1</button>
+                  <button class="icon-btn" data-icon="TEXT:2">2</button>
+                  <button class="icon-btn" data-icon="TEXT:X">X</button>
+                  <button class="icon-btn" data-icon="TEXT:!">!</button>
+                </div>
+              </div>
+
+              <!-- Couleur de l'icône -->
+              <div class="control-group">
+                <label>Couleur de l'icône</label>
+                <div class="color-presets">
+                  <button class="icon-color-btn active" data-color="#ffffff" style="background: #ffffff; border: 1px solid #ccc" title="Blanc"></button>
+                  <button class="icon-color-btn" data-color="#000000" style="background: #000000" title="Noir"></button>
+                  <button class="icon-color-btn" data-color="#FFD700" style="background: #FFD700" title="Or"></button>
+                  <button class="icon-color-btn" data-color="#8B0000" style="background: #8B0000" title="Rouge sang"></button>
+                  <button class="icon-color-btn" data-color="#2E8B57" style="background: #2E8B57" title="Vert"></button>
+                  <button class="icon-color-btn" data-color="#4169E1" style="background: #4169E1" title="Bleu"></button>
+                  <button class="icon-color-btn" data-color="#8B008B" style="background: #8B008B" title="Violet"></button>
+                  <button class="icon-color-btn" data-color="#D2691E" style="background: #D2691E" title="Orange"></button>
+                  <button class="icon-color-btn" data-color="#C0C0C0" style="background: #C0C0C0" title="Argent"></button>
+                  <button class="icon-color-btn" data-color="#ff1493" style="background: #ff1493" title="Rose"></button>
+                </div>
+                <input type="color" id="iconColor" value="#ffffff">
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelBtn">Annuler</button>
+            <button class="btn btn-primary" id="downloadBtn">💾 Télécharger Token</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
